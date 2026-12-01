@@ -1,4 +1,3 @@
-
 import { Routes, Route, NavLink } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import LeaderDetail from "./pages/LeaderDetail.jsx";
@@ -23,9 +22,7 @@ export default function App() {
             <NavLink to="/" end>
               Explorador
             </NavLink>
-            <NavLink to="/regiones">
-              Regiones y Departamentos
-            </NavLink>
+            <NavLink to="/regiones">Regiones y Departamentos</NavLink>
           </nav>
         </div>
       </header>
@@ -33,19 +30,9 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route
-            path="/mandatario/:id"
-            element={<LeaderDetail />}
-          />
+          <Route path="/mandatario/:id" element={<LeaderDetail />} />
           <Route path="/regiones" element={<Regions />} />
-          <Route
-            path="*"
-            element={
-              <p className="status-msg">
-                Página no encontrada.
-              </p>
-            }
-          />
+          <Route path="*" element={<p className="status-msg">Página no encontrada.</p>} />
         </Routes>
       </main>
     </div>

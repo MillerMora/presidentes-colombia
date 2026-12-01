@@ -15,10 +15,10 @@ app.use(express.json());
 
 // Salud del servicio
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, apis: ["api-colombia", "wikidata", "wikipedia", "datos.gov.co"] });
+  res.json({ ok: true, apis: ["api-colombia", "wikidata", "wikipedia-rest", "datos.gov.co-socrata", "historical-curated"] });
 });
 
-// Listado unificado: presidentes, gobernadores, alcaldes y otras figuras
+// Listado unificado: autoridades coloniales, independencia, Gran Colombia y mandatarios modernos
 app.get("/api/leaders", async (req, res) => {
   try {
     const { role = "all", q = "", territory = "" } = req.query;

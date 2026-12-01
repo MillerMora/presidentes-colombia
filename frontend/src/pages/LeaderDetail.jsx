@@ -69,7 +69,7 @@ export default function LeaderDetail() {
               <strong>Partido / Filiación:</strong> {leader.party}
             </li>
             <li>
-              <strong>Fuente primaria:</strong> {leader.source}
+              <strong>Fuente:</strong> {leader.source}
             </li>
           </ul>
         </div>

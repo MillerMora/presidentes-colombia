@@ -1,3 +1,4 @@
+import { getCuratedHistoricalLeaders } from "./historicalLeaders.js";
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 horas
 const cache = new Map();
 
@@ -284,7 +285,7 @@ export async function getAllUnifiedLeaders({ role = "all", q = "", territory = "
     (w) => !(w.roleType === "president" && presidentNames.has(normalizeText(w.name)))
   );
 
-  let combined = [...presidents, ...filteredWikidata];
+  let combined = [...getCuratedHistoricalLeaders(), ...presidents, ...filteredWikidata];
 
   // Si hay búsqueda textual (por ejemplo un apodo como "mascahochas"), complementa en vivo con Wikipedia
   if (q && q.trim().length >= 3) {

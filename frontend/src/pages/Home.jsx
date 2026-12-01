@@ -7,6 +7,8 @@ const ROLE_TABS = [
   { id: "president", label: "Presidentes" },
   { id: "governor", label: "Gobernadores" },
   { id: "mayor", label: "Alcaldes" },
+  { id: "colonial", label: "Época española" },
+  { id: "historical", label: "Independencia y Gran Colombia" },
   { id: "other", label: "Otros / Históricos" },
 ];
 
@@ -49,19 +51,18 @@ export default function Home() {
   return (
     <section>
       <div className="hero-panel">
-        <h2>Archivo Dinámico de Mandatarios de Colombia</h2>
+        <h2>Archivo histórico de autoridades y gobernantes del territorio colombiano</h2>
         <p>
-          Consulta datos en tiempo real desde <strong>API Colombia</strong>,{" "}
+          Recorre desde las autoridades coloniales españolas y las juntas de independencia hasta la Gran Colombia y la república actual. Consulta datos desde <strong>API Colombia</strong>,{" "}
           <strong>Wikidata</strong>, <strong>Wikipedia</strong> y{" "}
-          <strong>Datos Abiertos</strong>. Busca por nombre, departamento, ciudad o apodos
-          históricos (por ejemplo: <em>mascahochas</em>).
+          <strong>Datos Abiertos</strong>. Busca por nombre, territorio o cargo. Los registros coloniales y de la independencia se identifican por su periodo y tipo de autoridad.
         </p>
 
         <div className="filters-grid">
           <input
             type="search"
             className="input"
-            placeholder="Buscar por nombre o apodo (ej. mascahochas, Rojas Pinilla, Galán)..."
+            placeholder="Buscar por nombre o cargo (Bolívar, Santander, virrey)..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -127,6 +128,7 @@ export default function Home() {
                 <p className="meta">
                   <strong>Territorio:</strong> {leader.territory}
                 </p>
+                {leader.era && <p className="meta"><strong>Etapa:</strong> {leader.era}</p>}
                 {(leader.periodStart || leader.periodEnd) && (
                   <p className="meta">
                     <strong>Periodo:</strong> {leader.periodStart || "?"} —{" "}
