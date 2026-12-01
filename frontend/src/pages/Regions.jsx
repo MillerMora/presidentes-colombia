@@ -1,38 +1,75 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getRegionStats, regionColor } from '../api.js';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { fetchTerritories } from "../api";
 
 export default function Regions() {
-  const [s, setS] = useState(null);
-  const [error, setError] = useState(false);
-  useEffect(() => { getRegionStats().then(setS).catch(() => setError(true)); }, []);
-  if (error) return <p className="state">No pudimos cargar las regiones.</p>;
-  if (!s) return <p className="state">Cargando regiones…</p>;
-  const max = Math.max(...s.regions.map((r) => r.count), 1);
+  const [regions, setRegions] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchTerritories()
+      .then((data) => {
+        setRegions(data.regions || []);
+        setDepartments(data.departments || []);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p className="status-msg">Cargando regiones y departamentos...</p>;
+
   return (
-    <section className="page">
-      <h1>Presidentes por región de nacimiento</h1>
-      <p className="lead">
-        Es un conteo de nacimientos, no de popularidad: la API no tiene encuestas ni votos.
-        Se cuentan {s.total} presidentes con lugar de nacimiento registrado{s.unknown ? ` (${s.unknown} sin dato)` : ''}.
+    <section>
+      <h2>Regiones y Departamentos de Colombia</h2>
+      <p>
+        Selecciona un departamento para consultar sus gobernadores, alcaldes y mandatarios
+        vinculados vía API.
       </p>
-      {s.regions.map((r) => (
-        <article key={r.region} className="region">
-          <header>
-            <h2>{r.region}</h2>
-            <span>{r.count} presidentes · {r.share}%</span>
-          </header>
-          <div className="bar"><i style={{ width: `${(r.count / max) * 100}%`, background: regionColor(r.region) }} /></div>
-          <p className="deps">
-            {Object.entries(r.departments).sort((a, b) => b[1] - a[1]).map(([d, n]) => `${d} (${n})`).join(', ')}
-          </p>
-          <p className="names">
-            {r.presidents.map((p, i) => (
-              <span key={p.id}>{i ? ', ' : ''}<Link to={`/presidente/${p.id}`}>{p.name}</Link></span>
-            ))}
-          </p>
-        </article>
-      ))}
+
+      <div className="regions-block">
+        <h3>Regiones Naturales ({regions.length})</h3>
+        <div className="chips-row">
+          {regions.map((r) => (
+            <span key={r.id} className="region-chip">
+              {r.name}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="cards-grid">
+        {departments.map((dept) => (
+          <article key={dept.id} className="leader-card">
+            <h3>{dept.name}</h3>
+            <p className="meta">
+              <strong>Capital:</strong> {dept.cityCapital?.name || "N/D"}
+            </p>
+            <p className="meta">
+              <strong>Población:</strong>{" "}
+              {dept.population ? dept.population.toLocaleString("es-CO") : "N/D"}
+            </p>
+            <p className="summary-preview">
+              {dept.description ? `${dept.description.slice(0, 130)}...` : ""}
+            </p>
+            <div className="card-actions">
+              <Link
+                to={`/?role=governor&territory=${encodeURIComponent(dept.name)}`}
+                className="btn-detail"
+              >
+                Ver gobernadores →
+              </Link>
+              {dept.cityCapital?.name && (
+                <Link
+                  to={`/?role=mayor&territory=${encodeURIComponent(dept.cityCapital.name)}`}
+                  className="btn-detail secondary"
+                >
+                  Alcaldes de {dept.cityCapital.name} →
+                </Link>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

@@ -1,14 +1,27 @@
-const j = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
-export const getPresidents = (q = '') => j(q ? `/api/presidents/search?q=${encodeURIComponent(q)}` : '/api/presidents');
-export const getPresident = (id) => j(`/api/presidents/${id}`);
-export const getRegionStats = () => j('/api/stats/regions');
-export const getCountry = () => j('/api/country');
+export async function fetchLeaders({ role = "all", q = "", territory = "" } = {}) {
+  const params = new URLSearchParams();
+  if (role && role !== "all") params.set("role", role);
+  if (q.trim()) params.set("q", q.trim());
+  if (territory.trim()) params.set("territory", territory.trim());
 
-const COLORS = { andina: '#2F4B7C', caribe: '#E3A72F', pacifica: '#3B6B5C', orinoquia: '#B23A48', amazonia: '#5E8C31', insular: '#7A5C99' };
-export const regionColor = (name = '') => {
-  const n = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const k = Object.keys(COLORS).find((c) => n.includes(c));
-  return k ? COLORS[k] : '#9AA3AE';
-};
-export const period = (p) => `${p.startYear ?? '¿?'} – ${p.endYear ?? 'en ejercicio'}`;
+  const res = await fetch(`${API_BASE}/leaders?${params.toString()}`);
+  if (!res.ok) throw new Error("Error cargando mandatarios");
+  return res.json();
+}
+
+export async function fetchLeaderDetail(id, q = "") {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+
+  const res = await fetch(`${API_BASE}/leaders/${encodeURIComponent(id)}?${params.toString()}`);
+  if (!res.ok) throw new Error("Error cargando detalle del mandatario");
+  return res.json();
+}
+
+export async function fetchTerritories() {
+  const res = await fetch(`${API_BASE}/territories`);
+  if (!res.ok) throw new Error("Error cargando regiones y departamentos");
+  return res.json();
+}
